@@ -188,7 +188,8 @@ flowchart LR
 | Picker | A linear model trained with an expected-error (MWER) loss, cross-fitted by voice. Each evidence source (CTC, LM, Whisper, retrieval) is split into a **letters** part and a **tones** part, each with its own weight. | KB |
 | Second pass | When the top two candidates are within 0.2 nats (14.7 % of test clips), decode the audio again shifted by 10 ms and pool the candidates. | – |
 
-**Official CPU check:** RTF **0.9515**, **857.5 MB**, **1.62 GB**, network blocked. Code for the system, decoder, int8
+**Official CPU check** (submission #19, single model): RTF **0.9515**, **857.5 MB**, **1.62 GB**, network blocked. The soup
+(0.0711) has the same architecture and int8 size; its own check had not been run at the time of writing. Code for the system, decoder, int8
 export and training is in [`code/`](code); see [`code/README.md`](code/README.md) for what is and isn't included.
 
 ---
