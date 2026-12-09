@@ -1,0 +1,25 @@
+source,tone,syllables,share
+Reliable,low (grave),12197,0.00953
+Reliable,unmarked,682277,0.53312
+Reliable,high (acute),470421,0.36758
+Reliable,rising (caron),114702,0.08963
+Reliable,other,173,0.00014
+Uncertain p1,unmarked,610001,0.56168
+Uncertain p1,rising (caron),81347,0.0749
+Uncertain p1,high (acute),376403,0.34659
+Uncertain p1,low (grave),17824,0.01641
+Uncertain p1,other,445,0.00041
+Uncertain p2,unmarked,476792,0.52373
+Uncertain p2,high (acute),346033,0.3801
+Uncertain p2,rising (caron),69834,0.07671
+Uncertain p2,low (grave),17396,0.01911
+Uncertain p2,other,324,0.00036
+Uncertain p3,unmarked,33323,0.60292
+Uncertain p3,high (acute),16921,0.30616
+Uncertain p3,low (grave),843,0.01525
+Uncertain p3,rising (caron),4173,0.0755
+Uncertain p3,other,9,0.00016
+Religious,unmarked,196841,0.51595
+Religious,high (acute),149927,0.39298
+Religious,low (grave),3539,0.00928
+Religious,rising (caron),31202,0.08179

@@ -1,0 +1,10 @@
+family,share_whole_20ms
+reliable,0.933
+religious (train books),0.0501
+test_gen,0.9403
+test_rel,0.0512
+unc_p1,0.9918
+unc_p2,0.9975
+unc_p3,1.0
+val_general,0.9833
+val_religious,0.0586

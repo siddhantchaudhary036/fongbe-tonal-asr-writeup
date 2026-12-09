@@ -1,0 +1,89 @@
+{
+ "leg": "heldout_acoustic_lm_39",
+ "search_lb_sqrtw": 0.0992,
+ "utts": 1811,
+ "by_domain": {
+  "val_general": {
+   "utts": 1197,
+   "weight_share": 0.6822,
+   "lb_points": 0.08654,
+   "share_of_loss": 0.8723,
+   "own_lb": 0.1269,
+   "tone_added": 0.01438,
+   "tone_dropped": 0.01205,
+   "tone_wrong": 0.00313,
+   "seg_sub": 0.02308,
+   "deletion": 0.01315,
+   "insertion": 0.02075
+  },
+  "val_religious": {
+   "utts": 614,
+   "weight_share": 0.3178,
+   "lb_points": 0.01267,
+   "share_of_loss": 0.1277,
+   "own_lb": 0.0399,
+   "tone_added": 0.00221,
+   "tone_dropped": 0.00196,
+   "tone_wrong": 0.00074,
+   "seg_sub": 0.00496,
+   "deletion": 0.0025,
+   "insertion": 0.00031
+  }
+ },
+ "by_error_type": {
+  "tone_added": {
+   "lb_points": 0.01659,
+   "share": 0.1672
+  },
+  "tone_dropped": {
+   "lb_points": 0.01401,
+   "share": 0.1412
+  },
+  "tone_wrong": {
+   "lb_points": 0.00386,
+   "share": 0.0389
+  },
+  "seg_sub": {
+   "lb_points": 0.02804,
+   "share": 0.2826
+  },
+  "deletion": {
+   "lb_points": 0.01565,
+   "share": 0.1577
+  },
+  "insertion": {
+   "lb_points": 0.02106,
+   "share": 0.2123
+  }
+ },
+ "what_if_removed": {
+  "all_tone_errors": {
+   "lb": 0.06475,
+   "gain": 0.03446
+  },
+  "tone_added": {
+   "lb": 0.08262,
+   "gain": 0.01659
+  },
+  "tone_dropped": {
+   "lb": 0.08519,
+   "gain": 0.01401
+  },
+  "seg_sub": {
+   "lb": 0.07116,
+   "gain": 0.02804
+  },
+  "deletions": {
+   "lb": 0.08356,
+   "gain": 0.01565
+  },
+  "insertions": {
+   "lb": 0.07815,
+   "gain": 0.02106
+  },
+  "all_segmental(sub+del+ins)": {
+   "lb": 0.03446,
+   "gain": 0.06475
+  }
+ }
+}

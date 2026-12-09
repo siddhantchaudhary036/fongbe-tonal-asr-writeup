@@ -1,0 +1,5 @@
+config,sec_per_step
+"fp16, grad checkpointing, 8x2 micro-batches",1.66
+"fp16, grad checkpointing, 16x1",0.98
+"fp16, no checkpointing, 16x1",0.73
+"bf16 + TF32, no checkpointing, 16x1",0.29

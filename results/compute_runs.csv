@@ -1,0 +1,10 @@
+run,platform,gpu,usd,what
+Whisper large-v3 teacher tuning,Modal,H100,51,teacher for noisy-student labels (two sweeps)
+heldout_acoustic_36,Modal,H100,23,relabelled tones + test-audio PL (later ruled out)
+heldout_acoustic_39,Modal,H100,23,final noisy student
+heldout_acoustic_41,Modal,H100,22.4,five-change bundle (worse)
+full_acoustic_34 (model A),Modal,H100,21,bundle of pilot wins (null)
+heldout_acoustic_37,Modal,H100,16,50 fps + external data
+Gemma 4 E4B teacher,Modal,H100,16,audio-LLM teacher
+omniASR 1B teacher,Modal,H100,13.5,teacher
+full_acoustic_35 (model B; 50 fps),Kaggle,T4x2,0,best rules-clean model; ~21 free GPU-hours

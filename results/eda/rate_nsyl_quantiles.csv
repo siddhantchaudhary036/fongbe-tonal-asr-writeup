@@ -1,0 +1,11 @@
+set,measure,q05,q25,q50,q75,q95
+Reliable,rate,2.111,2.809,3.306,3.846,4.74
+Reliable,nsyl,14.0,19.0,24.0,30.0,44.0
+Religious,rate,2.085,2.431,2.669,2.915,3.306
+Religious,nsyl,13.0,19.0,23.0,28.0,35.0
+Uncertain p1,rate,1.404,2.218,2.825,3.433,4.225
+Uncertain p1,nsyl,13.0,21.0,29.0,39.0,59.0
+Uncertain p2,rate,1.868,2.505,3.053,3.663,4.433
+Uncertain p2,nsyl,17.0,23.0,27.0,31.0,40.0
+Uncertain p3,rate,1.474,2.186,2.719,3.276,4.115
+Uncertain p3,nsyl,16.0,23.0,29.0,37.0,56.0

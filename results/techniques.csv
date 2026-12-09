@@ -1,0 +1,21 @@
+technique,delta,measured_on,verdict,why
+Character 12-gram LM + beam search over CTC,-0.0709,public,kept,LM fixes spelling and tone sequences the CTC head leaves ambiguous
+All reliable + religious data; 4 epochs (17.7 h to 137.7 h),-0.0575,public,kept,more labelled hours of the same domain
+Noisy student: teacher labels on uncertain + external clips,-0.0042,public,kept,replaces noisy annotator tones on 200 h of uncertain audio with an ensemble's best guess
+50 fps encoder (+1.65x labelled passes; no uncertain audio),-0.0049,public,kept,tone marks and short syllables need more frames; split of the three changes unmeasured
+Whisper-small rescoring the 8 best beams,-0.0032,public,kept,an independent decoder-style model votes on the CTC candidates
+Held-out Whisper (no slice clips) at weight 0.75,-0.0033,public,kept,old weight 0.2 was tuned on clips Whisper had memorised
+Model soup (runs 39 + 45 + 46),-0.00089,public,kept,branches of one run average cleanly in weight space
+Split letter / tone weights in the picker,-0.00043,public,kept,letters and tones have different reliability per scorer
+16 candidates instead of 8,-0.00049,public,kept,the split picker can use a deeper beam
+Second pass on unsure clips (10 ms shift),-0.00017,public,kept,a re-listen where the first pass margin is small (14.7 % of clips)
+Speaker-adversarial branch (run 46),0.0005,slices,dropped,removing voice identity did not lower unseen-voice error
+Light dropout on last third (run 45),0.0002,slices,dropped,late overfitting was not the problem
+Round-2 teacher labels from the student's own beams,0.0027,slices,dropped,labels made by the student carry less new signal
+Five changes bundled in one run (run 41),0.0018,public,dropped,fewer passes over reliable clips + number words deleted + annotator text removed
+Pure MMI (CTC-CRF) fine-tune,0.0057,slices,dropped,worse acoustics
+omniASR 300M as the student,0.0085,slices,dropped,weaker base than w2v-BERT 2.0 for this data
+KenLM word 4-gram + pyctcdecode,0.0010,search,dropped,the char 12-gram already holds the word statistics
+LambdaMART reranker,0.0008,search (nested CV),dropped,~500 clips per fit; features re-describe the same posterior
+MBR / tone vote / text overrides,0.00014,search,dropped,they re-weight the posterior the picker already maximises
+Tone-class auxiliary head,0.0017,search,dropped,reads the same encoder decision; no new evidence

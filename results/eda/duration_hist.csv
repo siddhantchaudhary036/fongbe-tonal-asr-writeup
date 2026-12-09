@@ -1,0 +1,301 @@
+group,bin_left_s,clips,share
+Reliable,0.0,0,0.0
+Reliable,0.5,0,0.0
+Reliable,1.0,0,0.0
+Reliable,1.5,0,0.0
+Reliable,2.0,0,0.0
+Reliable,2.5,1,2e-05
+Reliable,3.0,2,4e-05
+Reliable,3.5,4,8e-05
+Reliable,4.0,10,0.0002
+Reliable,4.5,111,0.00221
+Reliable,5.0,3921,0.07792
+Reliable,5.5,7938,0.15774
+Reliable,6.0,7579,0.15061
+Reliable,6.5,5825,0.11575
+Reliable,7.0,4756,0.09451
+Reliable,7.5,4347,0.08638
+Reliable,8.0,3057,0.06075
+Reliable,8.5,2469,0.04906
+Reliable,9.0,2104,0.04181
+Reliable,9.5,1594,0.03168
+Reliable,10.0,1227,0.02438
+Reliable,10.5,1152,0.02289
+Reliable,11.0,863,0.01715
+Reliable,11.5,685,0.01361
+Reliable,12.0,631,0.01254
+Reliable,12.5,444,0.00882
+Reliable,13.0,380,0.00755
+Reliable,13.5,366,0.00727
+Reliable,14.0,260,0.00517
+Reliable,14.5,534,0.01061
+Reliable,15.0,43,0.00085
+Reliable,15.5,16,0.00032
+Reliable,16.0,1,2e-05
+Reliable,16.5,1,2e-05
+Reliable,17.0,1,2e-05
+Reliable,17.5,0,0.0
+Reliable,18.0,0,0.0
+Reliable,18.5,0,0.0
+Reliable,19.0,0,0.0
+Reliable,19.5,0,0.0
+Reliable,20.0,0,0.0
+Reliable,20.5,0,0.0
+Reliable,21.0,1,2e-05
+Reliable,21.5,0,0.0
+Reliable,22.0,0,0.0
+Reliable,22.5,0,0.0
+Reliable,23.0,0,0.0
+Reliable,23.5,0,0.0
+Reliable,24.0,0,0.0
+Reliable,24.5,0,0.0
+Reliable,25.0,0,0.0
+Reliable,25.5,0,0.0
+Reliable,26.0,0,0.0
+Reliable,26.5,0,0.0
+Reliable,27.0,0,0.0
+Reliable,27.5,0,0.0
+Reliable,28.0,0,0.0
+Reliable,28.5,0,0.0
+Reliable,29.0,0,0.0
+Reliable,29.5,0,0.0
+Uncertain,0.0,0,0.0
+Uncertain,0.5,0,0.0
+Uncertain,1.0,0,0.0
+Uncertain,1.5,0,0.0
+Uncertain,2.0,0,0.0
+Uncertain,2.5,3,4e-05
+Uncertain,3.0,19,0.00027
+Uncertain,3.5,73,0.00105
+Uncertain,4.0,284,0.00409
+Uncertain,4.5,688,0.00991
+Uncertain,5.0,1496,0.02155
+Uncertain,5.5,2285,0.03291
+Uncertain,6.0,3352,0.04828
+Uncertain,6.5,3094,0.04457
+Uncertain,7.0,3477,0.05008
+Uncertain,7.5,3448,0.04967
+Uncertain,8.0,3602,0.05188
+Uncertain,8.5,2579,0.03715
+Uncertain,9.0,3370,0.04854
+Uncertain,9.5,3033,0.04369
+Uncertain,10.0,11456,0.16501
+Uncertain,10.5,6055,0.08722
+Uncertain,11.0,3142,0.04526
+Uncertain,11.5,2444,0.0352
+Uncertain,12.0,2543,0.03663
+Uncertain,12.5,1742,0.02509
+Uncertain,13.0,1511,0.02176
+Uncertain,13.5,1556,0.02241
+Uncertain,14.0,1111,0.016
+Uncertain,14.5,1228,0.01769
+Uncertain,15.0,935,0.01347
+Uncertain,15.5,721,0.01039
+Uncertain,16.0,636,0.00916
+Uncertain,16.5,593,0.00854
+Uncertain,17.0,419,0.00604
+Uncertain,17.5,378,0.00544
+Uncertain,18.0,338,0.00487
+Uncertain,18.5,262,0.00377
+Uncertain,19.0,307,0.00442
+Uncertain,19.5,354,0.0051
+Uncertain,20.0,131,0.00189
+Uncertain,20.5,96,0.00138
+Uncertain,21.0,83,0.0012
+Uncertain,21.5,73,0.00105
+Uncertain,22.0,54,0.00078
+Uncertain,22.5,63,0.00091
+Uncertain,23.0,35,0.0005
+Uncertain,23.5,45,0.00065
+Uncertain,24.0,37,0.00053
+Uncertain,24.5,36,0.00052
+Uncertain,25.0,37,0.00053
+Uncertain,25.5,31,0.00045
+Uncertain,26.0,23,0.00033
+Uncertain,26.5,27,0.00039
+Uncertain,27.0,21,0.0003
+Uncertain,27.5,15,0.00022
+Uncertain,28.0,15,0.00022
+Uncertain,28.5,14,0.0002
+Uncertain,29.0,11,0.00016
+Uncertain,29.5,44,0.00063
+Religious,0.0,0,0.0
+Religious,0.5,1,6e-05
+Religious,1.0,0,0.0
+Religious,1.5,0,0.0
+Religious,2.0,0,0.0
+Religious,2.5,0,0.0
+Religious,3.0,60,0.00369
+Religious,3.5,115,0.00707
+Religious,4.0,191,0.01174
+Religious,4.5,242,0.01487
+Religious,5.0,631,0.03877
+Religious,5.5,708,0.0435
+Religious,6.0,894,0.05493
+Religious,6.5,1050,0.06452
+Religious,7.0,1151,0.07072
+Religious,7.5,1203,0.07392
+Religious,8.0,1269,0.07797
+Religious,8.5,1285,0.07896
+Religious,9.0,1244,0.07644
+Religious,9.5,1195,0.07343
+Religious,10.0,1112,0.06833
+Religious,10.5,950,0.05837
+Religious,11.0,816,0.05014
+Religious,11.5,691,0.04246
+Religious,12.0,352,0.02163
+Religious,12.5,317,0.01948
+Religious,13.0,260,0.01598
+Religious,13.5,221,0.01358
+Religious,14.0,171,0.01051
+Religious,14.5,144,0.00885
+Religious,15.0,0,0.0
+Religious,15.5,1,6e-05
+Religious,16.0,0,0.0
+Religious,16.5,0,0.0
+Religious,17.0,0,0.0
+Religious,17.5,0,0.0
+Religious,18.0,0,0.0
+Religious,18.5,0,0.0
+Religious,19.0,0,0.0
+Religious,19.5,0,0.0
+Religious,20.0,0,0.0
+Religious,20.5,0,0.0
+Religious,21.0,0,0.0
+Religious,21.5,0,0.0
+Religious,22.0,0,0.0
+Religious,22.5,0,0.0
+Religious,23.0,0,0.0
+Religious,23.5,0,0.0
+Religious,24.0,0,0.0
+Religious,24.5,0,0.0
+Religious,25.0,0,0.0
+Religious,25.5,0,0.0
+Religious,26.0,0,0.0
+Religious,26.5,0,0.0
+Religious,27.0,0,0.0
+Religious,27.5,0,0.0
+Religious,28.0,0,0.0
+Religious,28.5,0,0.0
+Religious,29.0,0,0.0
+Religious,29.5,1,6e-05
+Test general,0.0,0,0.0
+Test general,0.5,0,0.0
+Test general,1.0,0,0.0
+Test general,1.5,0,0.0
+Test general,2.0,0,0.0
+Test general,2.5,0,0.0
+Test general,3.0,0,0.0
+Test general,3.5,1,0.00016
+Test general,4.0,2,0.00031
+Test general,4.5,6,0.00093
+Test general,5.0,512,0.07978
+Test general,5.5,827,0.12886
+Test general,6.0,831,0.12948
+Test general,6.5,630,0.09816
+Test general,7.0,550,0.0857
+Test general,7.5,563,0.08772
+Test general,8.0,443,0.06902
+Test general,8.5,386,0.06014
+Test general,9.0,346,0.05391
+Test general,9.5,271,0.04222
+Test general,10.0,198,0.03085
+Test general,10.5,198,0.03085
+Test general,11.0,145,0.02259
+Test general,11.5,123,0.01916
+Test general,12.0,87,0.01356
+Test general,12.5,81,0.01262
+Test general,13.0,61,0.0095
+Test general,13.5,55,0.00857
+Test general,14.0,41,0.00639
+Test general,14.5,54,0.00841
+Test general,15.0,3,0.00047
+Test general,15.5,3,0.00047
+Test general,16.0,1,0.00016
+Test general,16.5,0,0.0
+Test general,17.0,0,0.0
+Test general,17.5,0,0.0
+Test general,18.0,0,0.0
+Test general,18.5,0,0.0
+Test general,19.0,0,0.0
+Test general,19.5,0,0.0
+Test general,20.0,0,0.0
+Test general,20.5,0,0.0
+Test general,21.0,0,0.0
+Test general,21.5,0,0.0
+Test general,22.0,0,0.0
+Test general,22.5,0,0.0
+Test general,23.0,0,0.0
+Test general,23.5,0,0.0
+Test general,24.0,0,0.0
+Test general,24.5,0,0.0
+Test general,25.0,0,0.0
+Test general,25.5,0,0.0
+Test general,26.0,0,0.0
+Test general,26.5,0,0.0
+Test general,27.0,0,0.0
+Test general,27.5,0,0.0
+Test general,28.0,0,0.0
+Test general,28.5,0,0.0
+Test general,29.0,0,0.0
+Test general,29.5,0,0.0
+Test religious,0.0,0,0.0
+Test religious,0.5,0,0.0
+Test religious,1.0,0,0.0
+Test religious,1.5,0,0.0
+Test religious,2.0,0,0.0
+Test religious,2.5,0,0.0
+Test religious,3.0,0,0.0
+Test religious,3.5,0,0.0
+Test religious,4.0,0,0.0
+Test religious,4.5,0,0.0
+Test religious,5.0,153,0.05119
+Test religious,5.5,161,0.05386
+Test religious,6.0,170,0.05688
+Test religious,6.5,194,0.0649
+Test religious,7.0,180,0.06022
+Test religious,7.5,210,0.07026
+Test religious,8.0,176,0.05888
+Test religious,8.5,187,0.06256
+Test religious,9.0,205,0.06858
+Test religious,9.5,213,0.07126
+Test religious,10.0,198,0.06624
+Test religious,10.5,129,0.04316
+Test religious,11.0,163,0.05453
+Test religious,11.5,121,0.04048
+Test religious,12.0,121,0.04048
+Test religious,12.5,115,0.03847
+Test religious,13.0,78,0.0261
+Test religious,13.5,84,0.0281
+Test religious,14.0,69,0.02308
+Test religious,14.5,62,0.02074
+Test religious,15.0,0,0.0
+Test religious,15.5,0,0.0
+Test religious,16.0,0,0.0
+Test religious,16.5,0,0.0
+Test religious,17.0,0,0.0
+Test religious,17.5,0,0.0
+Test religious,18.0,0,0.0
+Test religious,18.5,0,0.0
+Test religious,19.0,0,0.0
+Test religious,19.5,0,0.0
+Test religious,20.0,0,0.0
+Test religious,20.5,0,0.0
+Test religious,21.0,0,0.0
+Test religious,21.5,0,0.0
+Test religious,22.0,0,0.0
+Test religious,22.5,0,0.0
+Test religious,23.0,0,0.0
+Test religious,23.5,0,0.0
+Test religious,24.0,0,0.0
+Test religious,24.5,0,0.0
+Test religious,25.0,0,0.0
+Test religious,25.5,0,0.0
+Test religious,26.0,0,0.0
+Test religious,26.5,0,0.0
+Test religious,27.0,0,0.0
+Test religious,27.5,0,0.0
+Test religious,28.0,0,0.0
+Test religious,28.5,0,0.0
+Test religious,29.0,0,0.0
+Test religious,29.5,0,0.0

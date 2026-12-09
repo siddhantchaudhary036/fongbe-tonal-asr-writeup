@@ -1,0 +1,24 @@
+n,date,public_score,label,status,note
+1,2026-11-23,0.210852,w2v-BERT 2.0 fine-tune (fp32),over-budget,reference not frugal
+2,2026-11-23,0.139991,int8 + char LM,within-budget,first prize-eligible system
+3,2026-11-27,0.082515,trainpool recipe int8 + LM,within-budget,longer training + better recipe
+4,2026-11-28,0.083635,full-data refit of #3,within-budget,refit did not help
+5,2026-11-30,0.080471,+ Whisper-small N-best rescorer,within-budget,-0.0032 vs #4
+6,2026-12-01,0.080013,model A + Whisper,within-budget,
+7,2026-12-01,0.083482,model A plain,within-budget,
+8,2026-12-01,0.083998,model A plain LM 0.30,within-budget,LM weight A/B
+9,2026-12-01,0.078568,model B 50 fps plain,within-budget,50 fps encoder
+10,2026-12-02,0.076375,relabelled uncertain + test-audio PL,ruled-out,test-audio pseudo-labels later forbidden
+11,2026-12-02,0.076893,model B + Whisper,within-budget,missing from ledger; LOG 2 Dec 11:32
+12,2026-12-02,0.077249,run 37 + held-out Whisper,within-budget,
+13,2026-12-02,0.080497,run 37 plain,within-budget,
+14,2026-12-02,0.07671,model B + held-out Whisper,within-budget,
+15,2026-12-03,0.073052,noisy student (teacher labels) + Whisper,within-budget,-0.0042 vs run 37
+16,2026-12-04,0.073286,omniASR CTC rescorer instead of Whisper,within-budget,
+17,2026-12-04,0.072619,split letter/tone picker,within-budget,
+18,2026-12-04,0.07213,16 candidates,within-budget,
+19,2026-12-04,0.071519,second pass at cut 0.8 (RTF 1.15),over-budget,fails RTF
+20,2026-12-04,0.071958,second pass at cut 0.2 (RTF 0.95),within-budget,best compliant before soups
+21,2026-12-05,0.071987,retrieval query train/serve fix,within-budget,tie
+22,2026-12-06,0.073796,run 41 (5 changes bundled),within-budget,+0.0018 worse
+23,2026-12-09,0.071073,soup of runs 39+45+46,within-budget,best public

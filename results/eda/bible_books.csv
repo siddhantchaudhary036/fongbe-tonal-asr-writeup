@@ -1,0 +1,10 @@
+book,hours,chapters,clips,role
+GEN,6.354,50,2926,train
+DEU,5.412,34,2166,train
+NUM,5.367,32,2171,train
+EXO,5.317,39,2255,train
+LEV,4.253,25,1858,train
+1KI,3.646,22,1311,train
+JOS,3.45,24,1185,train
+2SA,3.285,22,1209,train
+JDG,2.814,17,1194,held out (validation)

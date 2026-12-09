@@ -1,0 +1,4 @@
+gpu,sec_per_step,usd_per_1k_steps
+H100,0.29,0.34
+A100-80GB,0.46,0.36
+L40S,0.55,0.34

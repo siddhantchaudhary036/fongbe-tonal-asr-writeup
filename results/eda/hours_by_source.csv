@@ -1,0 +1,9 @@
+source,clips,hours,speakers
+Reliable (train),47927,100.781,598.0
+Reliable (validation voices),2396,5.254,14.0
+Uncertain p1,34468,106.435,66.0
+Uncertain p2,33193,85.826,42.0
+Uncertain p3,1764,5.613,1.0
+Religious (1 reader),16275,39.898,1.0
+Test general,6418,14.02,
+Test religious,2989,7.728,

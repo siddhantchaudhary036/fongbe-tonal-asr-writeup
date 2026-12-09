@@ -1,0 +1,6 @@
+system,date,rtf,size_mb,peak_ram_gb,result
+int8 + LM + Whisper-small (first fit),2026-11-30,0.998,900.6,1.59,pass
+run 39 + LM + Whisper (encoder pad 1 s),2026-12-04,0.761,849,1.55,pass
+#19 split picker + second pass cut 0.2,2026-12-04,0.9515,857.5,1.62,pass
+#18 second pass cut 0.8,2026-12-04,1.1465,857.5,1.57,fail
+q5 retrieval fix (faster host),2026-12-05,0.8824,857.5,1.88,pass
