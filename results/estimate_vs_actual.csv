@@ -1,0 +1,10 @@
+kind,change,estimate,actual,estimate_on,actual_on
+pilot_to_full,bundle of five pilot wins (model A),-0.006,-0.00015,10%/50% pilots (sum),public
+pilot_to_full,50 fps encoder,-0.0101,-0.0049,10% pilot (search),public
+pilot_to_full,0.2 s leading silence pad,-0.00088,-0.00024,10% pilot,50% half tier
+slice_to_public,noisy student (run 39),-0.0040,-0.0042,slices,public
+slice_to_public,omniASR rescorer,-0.00113,-0.00043,slices,public
+slice_to_public,split letter/tone picker,-0.00039,-0.00049,slices,public
+slice_to_public,16 candidates,-0.00050,-0.00061,slices,public
+slice_to_public,second pass,-0.00026,-0.00017,slices,public
+slice_to_public,model soup (full system),-0.00025,-0.00089,slices,public

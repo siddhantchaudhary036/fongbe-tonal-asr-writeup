@@ -356,7 +356,8 @@ def cpu():
                     color=c, mec="white", mew=1.5, capsize=0, lw=2)
         extra = "" if pd.isna(r.score_delta_vs_u8) else f"\nscore {r.score_delta_vs_u8:+.4f} vs u8"
         a1.annotate(r.variant + extra, xy=(r.size_mb, mid), xytext=(-8, 4) if "fp32" in r.variant else (8, 4),
-                    ha="right" if "fp32" in r.variant else "left", textcoords="offset points", fontsize=8.5)
+                    ha="right" if "fp32" in r.variant else "left", textcoords="offset points", fontsize=8.5,
+                    bbox=dict(fc="white", ec="none", pad=1.5))
     a1.axvline(1000, color=ps.BAD, lw=1, ls=(0, (4, 3)))
     a1.text(1010, 0.42, "1,000 MB limit\n(whole system)", fontsize=8.5, color=ps.INK2)
     a1.set_xscale("log")
@@ -373,11 +374,13 @@ def cpu():
     col = [ps.GOOD if r == "pass" else ps.BAD for r in f.result]
     a2.barh(y, f.rtf, color=col, height=0.6)
     for yi, (_, r) in zip(y, f.iterrows()):
-        a2.text(r.rtf + 0.02, yi, f"RTF {r.rtf:.3f} · {r.size_mb:.0f} MB · {r.peak_ram_gb:.2f} GB", va="center", fontsize=8.5)
+        a2.text(0.03, yi, f"RTF {r.rtf:.3f} · {r.size_mb:.0f} MB · {r.peak_ram_gb:.2f} GB", va="center", fontsize=8.5,
+                color="white")
     a2.axvline(1.0, color=ps.BAD, lw=1.2, ls=(0, (4, 3)))
-    a2.text(1.02, -0.75, "RTF limit 1.0", fontsize=8.5, color=ps.INK2)
+    a2.text(1.02, y.max() + 0.45, "RTF limit 1.0", fontsize=8.5, color=ps.BAD, va="center")
+    a2.set_ylim(-0.6, y.max() + 0.8)
     a2.set_yticks(y, f.system, fontsize=8.8)
-    a2.set_xlim(0, 1.75)
+    a2.set_xlim(0, 1.3)
     a2.grid(axis="y", visible=False)
     a2.set_xlabel("Real-time factor, whole system incl. loading")
     a2.set_title("Every shipped system had to pass this gate")

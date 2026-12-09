@@ -112,8 +112,8 @@ bf16, TF32 and fp16 were changed together, so their separate contributions are u
 |---|---:|---:|---:|---|
 | int8 + LM + Whisper-small (first fit, 25 fps) | 0.998 | 900.6 MB | 1.59 GB | pass, no margin |
 | run 39 (50 fps) + LM + Whisper, encoder pad 1 s | 0.761 | 849 MB | 1.55 GB | pass |
-| #19 split picker + second pass cut 0.2 | 0.9515 | 857.5 MB | 1.62 GB | pass |
-| #18 second pass cut 0.8 | 1.1465 | 857.5 MB | 1.57 GB | **fail** |
+| #20 split picker + second pass cut 0.2 | 0.9515 | 857.5 MB | 1.62 GB | pass |
+| #19 second pass cut 0.8 | 1.1465 | 857.5 MB | 1.57 GB | **fail** |
 | q5 retrieval fix (faster host) | 0.8824 | 857.5 MB | 1.88 GB | pass |
 
 **Speed rule:** only the official script on the slowest plausible CPU counts. A per-stage estimate of 0.87 was measured

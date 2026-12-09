@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use these findings or this code, please cite it as below."
+title: "Fongbe Tonal ASR on One CPU Core: A Frugal Tone-Marked Speech Recogniser and What We Learned Building It"
+type: software
+authors:
+  - family-names: Chaudhary
+    given-names: Siddhant
+date-released: 2026-12-09
+license: MIT
+keywords:
+  - automatic speech recognition
+  - tonal languages
+  - Fongbe
+  - low-resource languages
+  - CTC
+  - quantisation
+  - noisy student
+  - frugal AI

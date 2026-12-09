@@ -2,14 +2,14 @@
 
 # Fongbe Tonal ASR on one CPU core
 
-**Speech recognition for Fongbe (Benin) with full tone marks, built to run on a single CPU thread in real time.**<br>
-What we built, what we measured, what worked, what didn't, and what it cost.
+**Speech recognition for Fongbe (Benin) with full tone marks, built to run in real time on a single CPU thread.**<br>
+A research write-up: what we built, how we measured it, what worked, what didn't, and why.
 
 *Zindi · Frugal Tonal ASR Challenge for Fongbe · 21 Nov – 13 Dec 2026*
 
-| Best public score | First submission | Hard limits for prizes | GPU spend (logged) |
-|:---:|:---:|:---:|:---:|
-| **0.0711** | 0.2109 | 1 CPU thread · RTF ≤ 1 · ≤ 1 GB · ≤ 2 GB RAM · offline | **≈ $515** on Modal + free Kaggle T4s |
+| Best public score | First submission | Hard limits for prizes | Experiments logged | GPU spend (logged) |
+|:---:|:---:|:---:|:---:|:---:|
+| **0.0711** | 0.2109 | 1 CPU thread · RTF ≤ 1 · ≤ 1 GB · ≤ 2 GB RAM · offline | **374** | **≈ $515** on Modal + free Kaggle T4s |
 
 </div>
 
@@ -21,56 +21,83 @@ What we built, what we measured, what worked, what didn't, and what it cost.
 
 ---
 
+## Abstract
+
+Fongbe is a tonal language with about two million speakers and almost no speech technology. This challenge asks for
+**fully tone-marked** transcripts and gates the prizes on a frugal deployment: **one CPU thread, real time including
+model loading, under 1 GB on disk and 2 GB of RAM, offline**. We fine-tuned **w2v-BERT 2.0** with CTC, making **each tone
+mark a separate output symbol** and running the encoder at **50 frames/s**. We quantised it to **int8 ONNX** and decoded it
+with a **character 12-gram Kneser–Ney LM**. An **int8 Whisper-small** rescores the beams, and a small learned picker
+weighs **letters and tones separately**. The acoustic model is trained as a **noisy student** of an ensemble teacher and
+**weight-averaged** across three branches of one run. The system scores **0.0711** on the public leaderboard, down from
+0.2109. It is **858 MB**, runs at **RTF 0.95 on one core** and peaks at **1.6 GB**.
+
+Three results generalise beyond this competition:
+
+1. **The decoder was not the bottleneck.** In 1,117 of 1,127 errors where the reference was outside the 8-best, the model
+   scored the reference *below* its own wrong answer. Past the beam, gains have to come from the acoustic model, the
+   labels or an independent model.
+2. **Cheap estimates mislead.** Gains on 10 % and 50 % data pilots overstated full-scale gains by up to **40×**. A pure
+   reseed passed a paired-bootstrap significance test. Small validation slices got the *sign* right 6 times out of 6,
+   but missed the *size* by up to 3.6×.
+3. **The error is mostly letters on unseen voices, not tones.** Unseen voices carry 87 % of the loss and letters 65 %.
+   Most tone errors are *mark vs no mark*, not *high vs low*. An estimated 0.025–0.045 of the score is label noise that
+   no model can win.
+
+---
+
+## Key findings at a glance
+
+| # | Finding | Evidence |
+|---|---|---|
+| 1 | **Two steps gave 92 % of the total improvement**: a character LM (−0.071) and all labelled data (−0.058). The other eight kept steps gave 8 %. | [Attribution](#where-the-improvement-came-from) |
+| 2 | **Teacher labels beat annotator tones on noisy data.** Held-out error was lower at almost every checkpoint, and letters fell too, not only tones. Public −0.0042. | [Training curves](#the-noisy-student-in-training) |
+| 3 | **Separate letter and tone weights** let a rescorer that is good at letters (Whisper) and one that is good at tones (CTC) both contribute. | [What worked](#what-worked) |
+| 4 | **The beam holds better answers, but the model ranks them lower.** The 8-best oracle is 0.106 against 0.138 for top-1 on general speech. Beyond the beam, the model prefers its own errors. | [Error analysis](#error-analysis-where-the-points-go) |
+| 5 | **Pilots overstate; slices give the sign.** Up to 40× overstatement at 10 %/50 % scale; sign right 6/6 on validation slices, size off by up to 3.6×. | [Measurement](#how-we-knew-a-gain-was-real) |
+| 6 | **int8 is not portable.** Outputs matched on only 70–84 % of clips between AVX2 and AVX-512 VNNI CPUs. Signed int8 with `reduce_range` cut the score drift from 0.0030 to 0.0004. | [CPU](#making-it-fit-on-one-cpu-core) |
+| 7 | **4-bit saved disk but not time.** It was slower than int8 on one AVX2 core and lost 0.003–0.005. | [CPU](#making-it-fit-on-one-cpu-core) |
+| 8 | **Precision settings beat hardware.** bf16 + TF32 with no gradient checkpointing made training 5.7× faster on the same H100. Cost per step was equal across H100, A100 and L40S. | [GPU](#gpu-training-speed-and-spend) |
+
+---
+
 ## Contents
 
-1. [TL;DR](#tldr)
-2. [The challenge](#the-challenge)
-3. [The data: what EDA told us](#the-data-what-eda-told-us)
-4. [The final system](#the-final-system)
-5. [What worked](#what-worked)
-6. [What didn't work, and why](#what-didnt-work-and-why)
-7. [Error analysis: where the points go](#error-analysis-where-the-points-go)
+1. [The problem](#the-problem)
+2. [The data: what EDA told us](#the-data-what-eda-told-us)
+3. [The final system](#the-final-system)
+4. [Where the improvement came from](#where-the-improvement-came-from)
+5. [What worked](#what-worked) · [What didn't](#what-didnt-work-and-why)
+6. [Error analysis: where the points go](#error-analysis-where-the-points-go)
+7. [How we knew a gain was real](#how-we-knew-a-gain-was-real)
 8. [Making it fit on one CPU core](#making-it-fit-on-one-cpu-core)
 9. [GPU training: speed and spend](#gpu-training-speed-and-spend)
-10. [How we worked](#how-we-worked)
-11. [Lessons we'd keep](#lessons-wed-keep)
-12. [Rules, data and licences](#rules-data-and-licences)
-13. [Repository layout](#repository-layout)
+10. [How we worked: a human + AI-agent research team](#how-we-worked-a-human--ai-agent-research-team)
+11. [Limitations and threats to validity](#limitations-and-threats-to-validity)
+12. [Open questions](#open-questions)
+13. [Lessons we'd keep](#lessons-wed-keep)
+14. [Rules, data and licences](#rules-data-and-licences) · [Reproducing the figures](#reproducing-the-figures) · [Citation](#citation) · [References](#references)
 
 ---
 
-## TL;DR
+## The problem
 
-- **Model.** A fine-tuned **w2v-BERT 2.0** CTC model (600M params) run at **50 frames/s**. Every tone mark is its own output
-  symbol. It is quantised to **int8 ONNX** and decoded with our own **character 12-gram LM** beam search. A pruned
-  **int8 Whisper-small** rescores the beams. A small learned **picker** weighs letters and tones separately. The whole
-  system is **858 MB**, runs at **RTF 0.95 on one core** and peaks at **1.6 GB** of RAM. It passed the organisers' check.
-- **The two biggest wins came early:** the LM decoder (**−0.071**) and training on all the labelled data (**−0.058**).
-  After that, every gain was small and hard-won.
-  - 50 fps encoder: −0.0049
-  - Whisper rescoring: −0.0032
-  - Noisy student with teacher labels on the 200 h "uncertain" tier: −0.0042
-  - Picker, 16 candidates and a second pass: −0.0011 together
-  - Model soup: −0.0009
-- **Most clever things did not work.** Rerankers (MBR, LambdaMART, LightGBM), word LMs, KenLM, pitch features, tone heads,
-  MMI, speaker-adversarial training and bigger LMs were all null or worse. **The decoder was not the bottleneck: in
-  1,117 of 1,127 misses the model itself scored the right answer below the wrong one.**
-- **Where the error lives:** unseen voices (87 % of the loss), letters more than tones, and tone marks that are
-  *present vs absent* rather than *high vs low*. Three of seven validation voices carry 83 % of the general-speech loss.
-- **Process lesson:** gains measured on 10 % and 50 % data subsets **did not transfer** to full training. A bundle of
-  five pilot wins moved the public score by −0.00015. We switched to one full run per idea, one change per run.
-- **GPU lesson:** switching to bf16 + TF32 and turning off gradient checkpointing made training **5.7× faster** on the same
-  H100. Cost per step was the same on H100, A100 and L40S, so the fastest card was effectively free.
+### Fongbe in one paragraph
 
----
+Fongbe (Fɔ̀ngbè, or Fon) is a Gbe language of the Niger–Congo family. It is spoken mainly in southern Benin by about two
+million first-language speakers. It is **tonal**: pitch changes meaning, so a transcript without tones is incomplete.
+The written standard marks tone with diacritics:
+- acute = high;
+- grave = low;
+- caron = rising.
 
-## The challenge
+The alphabet adds **ɖ, ɛ and ɔ** to the Latin letters. French and English loanwords are common in everyday speech and
+keep their own spelling. Before this challenge, public Fongbe speech corpora were small (for example ALFFA;
+[Laleye et al., 2016](#references)).
 
-Transcribe spoken **Fongbe** into correctly spelled, **fully tone-marked** text.
+### The task
 
-- **Tone marks:** acute = high, grave = low, caron = rising.
-- **Special letters:** ɖ, ɛ and ɔ must be kept.
-- **Loanwords:** French and English loanwords keep their spelling, with no tone marks.
+Transcribe spoken Fongbe into correctly spelled, **fully tone-marked** text.
 
 **Metric.** A syllable error rate on text run through the organisers' syllabifier, with each clip weighted by √(its
 length):
@@ -78,10 +105,11 @@ length):
 $$\text{score}=\frac{\sum_i (E_i/L_i)\sqrt{L_i}}{\sum_i \sqrt{L_i}}$$
 
 Here *E* is the number of syllable edits and *L* the number of reference syllables. A tone mark is part of the
-syllable, so a wrong tone counts the same as a wrong letter.
+syllable, so a wrong tone costs as much as a wrong letter.
 
-**The prize gate is what makes this competition unusual.** The top teams' systems are re-run on a reference machine
-with these limits:
+### The frugality gate
+
+This is what makes the competition unusual. The top teams' systems are re-run on a reference machine with these limits:
 
 | Limit | Value |
 |---|---|
@@ -94,12 +122,14 @@ with these limits:
 A system that fails any limit is out of the prizes. The organisers' own starter baseline failed them as shipped. So
 every idea had to answer two questions: does it lower the score, and does it still fit?
 
-**Test vs. training.** The test set has two parts:
+### Distribution shift
+
+The test set has two parts:
 - 60 general-speech voices **never seen in training**;
 - the Bible reader from training, reading **Bible books never seen in training**.
 
-The public and private leaderboards use **different voices and different books**. The private part is ~70 % of the
-final score. So we favoured changes with a reason to carry over to unseen speakers, over changes that only moved the
+The public and private leaderboards use **different voices and different books**, and the private part is ~70 % of the
+final score. So we favoured changes with a reason to carry over to unseen speakers over changes that only moved the
 public score.
 
 ---
@@ -188,9 +218,47 @@ flowchart LR
 | Picker | A linear model trained with an expected-error (MWER) loss, cross-fitted by voice. Each evidence source (CTC, LM, Whisper, retrieval) is split into a **letters** part and a **tones** part, each with its own weight. | KB |
 | Second pass | When the top two candidates are within 0.2 nats (14.7 % of test clips), decode the audio again shifted by 10 ms and pool the candidates. | – |
 
-**Official CPU check** (submission #19, single model): RTF **0.9515**, **857.5 MB**, **1.62 GB**, network blocked. The soup
-(0.0711) has the same architecture and int8 size; its own check had not been run at the time of writing. Code for the system, decoder, int8
-export and training is in [`code/`](code); see [`code/README.md`](code/README.md) for what is and isn't included.
+**Design choices and why:**
+
+- **Tones as separate symbols.** Tone marks become separate CTC symbols rather than part of each letter. That keeps the
+  output layer small (37 symbols). It also lets the model learn tone once for every vowel, and lets the picker score
+  letters and tones apart.
+- **50 fps.** It doubles the frames available for those extra symbols. Fast speech at 25 fps ran out of frames.
+- **Character n-gram, not words.** Fongbe words are an open set in this data, while 780 tonal syllables cover 99 % of
+  tokens.
+- **Rescoring, not ensembling.** Two acoustic models would not fit the CPU budget. A text-conditioned decoder scoring
+  16 candidates costs RTF ~0.4.
+
+**Official CPU check** (submission #20, single model): RTF **0.9515**, **857.5 MB**, **1.62 GB**, network blocked. The
+soup (0.0711) has the same architecture and int8 size; its own check had not been run at the time of writing. Code for
+the system, decoder, int8 export and training is in [`code/`](code); see [`code/README.md`](code/README.md) for what is
+and isn't included.
+
+---
+
+## Where the improvement came from
+
+<p align="center"><img src="figures/attribution.png" width="100%" alt="Each step of the best system and its gain, log scale"></p>
+
+Each bar is one kept step on the path to the best system, measured on the public board against the step before it. The
+gains span **three orders of magnitude**. The first two steps were large, cheap and obvious in hindsight:
+- an LM over the CTC output;
+- training on all labelled data instead of a pilot subset.
+
+Every later step was worth 0.0002–0.004 and had to be measured with care (see [measurement](#how-we-knew-a-gain-was-real)).
+
+### The noisy student in training
+
+<p align="center"><img src="figures/training_curves.png" width="100%" alt="Held-out error during training, run 37 vs run 39"></p>
+
+Run 39 adds two things to run 37's recipe:
+- **ensemble-teacher labels** for the 200 h "uncertain" tier and 9.45 h of external audio. The teachers were Whisper
+  large-v3, Gemma 4 E4B and our own model. The teacher's text is *added to* the annotators' text rather than replacing it;
+- light input noise.
+
+Held-out error is lower at nearly every checkpoint, and the final gap is 4.85 % → 4.35 % character error. **Both parts
+fell:** letters by 9 % and the part added by tone marks by 14 %. The teachers fixed letters in the noisy tier as well
+as tones. On the public board the change was worth **−0.0042** against the same decoder and rescorer.
 
 ---
 
@@ -218,6 +286,9 @@ Full catalogue with sources: [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
 
 ## What didn't work, and why
 
+Negative results are most of the work. 68 ideas were dropped, each with a written "death certificate" naming the
+cause, the evidence and what would reopen it.
+
 | Technique | Change | Why we think it failed |
 |---|---|---|
 | **Bundle of pilot wins** at full scale (model A: two CTC heads, uncertain audio, `[NUM]`, 1.8× passes, tone bias) | −0.00015 public (about −0.006 expected) | 10 % and 50 % subset gains **did not transfer** to full data. |
@@ -241,6 +312,10 @@ Full catalogue with sources: [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
 | **Bible-reader specialist model** | +0.00076 on an unseen book | It fits the trained books' wording, not the reader. |
 | **4-bit quantisation** | smaller but *slower* on one AVX2 core, +0.003 to +0.005 worse | See [the CPU section](#making-it-fit-on-one-cpu-core). |
 
+**The pattern.** Ideas that re-weighted evidence the system already had failed again and again: rerankers, MBR, tone
+voting and auxiliary tone heads. Ideas that added *new* evidence worked: an LM, an independent rescorer, better labels and more
+frames.
+
 ---
 
 ## Error analysis: where the points go
@@ -254,7 +329,12 @@ validation set.
   on chapters of trained books (0.018), but an **unseen book** costs 0.040: names alone explain **45 %** of the extra
   word errors (name word error 19.5 % vs 3.8 %).
 - **Letters beat tones.** Letter substitutions, insertions and deletions are 65 % of the score; tone errors are 35 %.
-  Fixing *every* tone error would take the score from 0.099 to 0.065.
+
+<p align="center"><img src="figures/headroom.png" width="92%" alt="Score if each error class were fixed"></p>
+
+**Headroom.** Fixing *every* tone error would take run 39 from 0.099 to 0.065 on search. Fixing every letter error
+would take it to 0.034, inside the estimated label-noise floor. Substitutions are the largest single letter class, and
+insertions the next.
 
 <table>
 <tr>
@@ -292,7 +372,45 @@ More: [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md).
 
 ---
 
+## How we knew a gain was real
+
+Late in the competition, the changes worth making were 0.0002–0.001. At that size, bad measurement can make noise look
+like a result. We spent a lot of care on this; the full protocol is in [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md).
+
+<p align="center"><img src="figures/measurement.png" width="100%" alt="Seed noise and estimate-vs-actual calibration"></p>
+
+**A) Seed noise beats a clip-level bootstrap.** We retrained one pilot recipe twice with only the seed changed. One
+reseed came out **+0.0059 worse with a paired-bootstrap CI of [+0.0013, +0.0098]**. A clip-level bootstrap resamples
+clips, not training runs, so it cannot see run-to-run variance. From then on, a single-seed pilot difference counted
+only above ~0.010 (2× the single-run difference SD). The same issue is studied in
+[Bouthillier et al. (2021)](#references).
+
+**B) Cheap estimates against what we shipped.** Each point pairs a cheap estimate of a change with its measured effect at
+full scale.
+
+- **Pilots (orange) overstated.** Five pilot wins predicted to give about −0.006 together gave −0.00015 at full scale,
+  a 40× overstatement.
+- **Validation slices (blue) were reliable for sign, not size.** We used 2,728 digit-matched clips from unseen voices and
+  unseen Bible chapters. They agreed with the public board in sign 6 times out of 6, with the size off by 0.4–3.6×.
+
+What we changed as a result:
+
+1. **One full-scale held-out run per idea.** Each run trains on all data except the validation voices and the tuning
+   slices, and is scored on search and as a paired public A/B. No more 10 %/50 % screens.
+2. **One change per run.** Our one five-change bundle (run 41) hid three regressions behind two gains, at +0.0018.
+3. **Slices are a sign test.** A slice number is never quoted as the expected public gain.
+4. **A frozen split contract.** Validation was split once into a *search* half, used freely, and a *selection* half,
+   spent once for the final pick.
+
+---
+
 ## Making it fit on one CPU core
+
+<p align="center"><img src="figures/cpu_frontier.png" width="100%" alt="Accuracy against official RTF and size"></p>
+
+Every system we shipped is a point on these two charts. The second pass at cut 0.8 (#19) was the most accurate system we
+built, but it **failed the RTF limit at 1.15**, so it was never a candidate. The cut-0.2 version kept a quarter of its
+gain at RTF 0.95.
 
 <p align="center"><img src="figures/cpu_frugality.png" width="100%" alt="Quantisation variants and official frugality checks"></p>
 
@@ -309,7 +427,8 @@ More: [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md).
 - **50 fps still fit.** The 25 fps system with Whisper already needed RTF 0.998, and 50 fps doubles the frames the beam
   search walks. Padding Whisper's encoder input by only 1 s kept the 50 fps system at RTF **0.76**, offline.
 - **Quote speed only from the official script.** A per-stage estimate said RTF 0.87; the official script measured
-  1.148. The same system measured 0.705 and 0.761 on two containers. We kept ≥ 0.05 RTF of margin.
+  1.148. The same system measured 0.705 and 0.761 on two containers. We kept ≥ 0.05 RTF of margin. A small speed model
+  fitted to official measurements only predicted #20 at 0.933 against 0.9515 measured.
 
 ---
 
@@ -328,9 +447,9 @@ More: [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md).
 
 <p align="center"><img src="figures/compute_spend.png" width="85%" alt="Biggest GPU runs by cost"></p>
 
-**Total spend.** Modal cost logged per experiment adds up to **≈ $515** from 22 Nov to 9 Dec. Some runs were
-under-logged, so the true figure is likely **up to ~$650**. Kaggle's free T4×2 sessions added roughly **60 GPU-hours**,
-including the 50 fps model B, our best model without teacher labels (~21 h, $0).
+**Total spend.** Modal cost logged per experiment adds up to **≈ $515** from 22 Nov to 9 Dec (cost fields plus two
+known under-logged runs). The true figure is likely **up to ~$650**. Kaggle's free T4×2 sessions added roughly
+**60 GPU-hours**, including the 50 fps model B, our best model without teacher labels (~21 h, $0).
 
 A full-data training run cost **$16–23** on one H100 (4.3–5 h, 47–55k steps). The single largest line was tuning the
 Whisper large-v3 *teacher* (~$51 over two sweeps).
@@ -351,23 +470,70 @@ More: [`docs/COMPUTE.md`](docs/COMPUTE.md).
 
 ---
 
-## How we worked
+## How we worked: a human + AI-agent research team
 
-This was a **human + AI-agent team**: one human (Siddhant) and several AI coding agents (Claude Code, Kiro, GitHub
-Copilot and others), working as equal engineers in one repository. Agents did the research, coding, training runs,
-error analysis and submissions; the human set strategy, made the calls on rules and money, and approved every
-submission. A few house rules turned out to matter as much as any model change:
+This was run as a small research lab with **one human (Siddhant) and several AI coding agents** (Claude Code, Kiro and
+others), working as equal engineers in one repository. Agents did the literature search, coding, training runs, error
+analysis and submissions. The human set strategy, made the calls on rules and money, and approved every submission.
 
-- **Every experiment logged, failures included**, with the output file's hash, the score, how it was verified and what
-  it cost. The log ran to ~5,000 lines and ~360 entries; a dead idea got a "death certificate" saying why it died.
+<p align="center"><img src="figures/research_log.png" width="100%" alt="Experiments per day and score against spend"></p>
+
+**374 log entries in 18 days.**
+- 42 ideas were adopted, 68 dropped and 264 were diagnostics or measurements.
+- 38 % of decided ideas survived.
+- The first $5 of logged GPU spend, plus free Kaggle GPUs, took the score from 0.211 to 0.083; the next $480 took it
+  from 0.083 to 0.071.
+
+House rules that mattered as much as any model change:
+
+- **Every experiment logged, failures included.** Each entry records the output file's hash, the score, how it was
+  verified and what it cost. A dead idea gets a *death certificate*: the cause class, the evidence, and the condition
+  that would reopen it.
 - **A score exists only when verified** with the competition metric, and a public score only when read back from the
   platform. "Running", "submitted" and "ready" are claims that need their own check.
-- **Paired comparisons only**, on the same clips and seeds, against a measured noise level. A pure reseed once came out
-  "significant" in a clip-level bootstrap, so a paired CI over clips is not a verdict on a training run.
-- **A frozen split contract.** Validation is split once into a search half (used freely) and a selection half (spent
-  once, for the final pick).
 - **Error analysis before ideas.** Every new direction had to name the error bucket it attacks and that bucket's
-  ceiling.
+  ceiling (the [headroom chart](#error-analysis-where-the-points-go) is one such ceiling).
+- **Interpretations are assumptions until tested.** Words like "frozen", "saturated" or "the same speaker" go into an
+  assumptions register as *assumed* or *tested* before they are allowed to choose work.
+- **Periodic retrospectives** ("dreaming passes"). They re-read the log, list every heuristic that proved wrong, and
+  re-check the triggers that would reopen closed ideas.
+
+---
+
+## Limitations and threats to validity
+
+- **Public leaderboard only.** Every score is on the public ~30 % of test. The private part uses other voices and books,
+  and our own measurements show unseen voices vary 7.9× in letter error. Rankings may shift.
+- **Mostly single-seed full runs.** We could afford one run per idea at full scale ($16–23 each). Seed noise at full
+  scale was never measured. Public A/B differences under ~0.001 rest on a single sample per arm.
+- **Confounded wins.** The 50 fps run also changed the number of passes over labelled data and dropped uncertain audio;
+  the split of its −0.0049 is unmeasured. The bundle results (model A, run 41) cannot be attributed to single changes.
+- **Small validation.** The search split has 7 general voices, 3 of them hard. That is why we moved to slices for
+  ranking and to the public board for size.
+- **Label noise in references.** References come from human annotators who disagree on 3–4 % of tones. Some of what is
+  counted as error here is convention.
+- **Costs are a lower bound.** Cost fields missed some runs; the true Modal spend may be ~25 % higher.
+- **Pending checks.** The 0.0711 soup has the same architecture and int8 size as the checked system, but its own
+  frugality check had not been run at the time of writing.
+
+---
+
+## Open questions
+
+These come straight out of the error analysis. Each names the bucket it attacks.
+
+1. **Unseen-voice letters** (87 % of the loss is general speech; three voices carry 83 % of it). Hearing 2–5 min of a
+   voice recovers 41 % of the penalty. Can unsupervised test-time adaptation get that without labels, inside one CPU
+   core? (Test audio was off limits in this competition, so we did not try.)
+2. **Tone presence** (~90 % of tone errors are *mark vs no mark*, concentrated on ~11 function words whose marking
+   depends on the speaker). Is this a modelling problem or an orthography problem? A per-annotator convention model did
+   not help (CI spans 0).
+3. **Numbers** (1 % of clips, 11 % of the error). The references delete digits while the labels mix spelled-out and digit
+   forms. Fixing this needs a normalisation decision upstream of the model.
+4. **Teacher quality vs CPU budget.** Whisper large-v3 finished 10–12 % better than our w2v-BERT model as a teacher but
+   cannot ship. How much of a large teacher can be distilled into a 600M CTC student at 50 fps?
+5. **Cheap proxies that predict full-scale gains.** Our pilots overstated by up to 40×. What makes a proxy faithful for
+   fine-tuning decisions on low-resource speech?
 
 ---
 
@@ -377,15 +543,16 @@ submission. A few house rules turned out to matter as much as any model change:
 2. **One change per run.** A bundle that loses tells you nothing; ours hid three regressions behind two gains.
 3. **Judge big models only when they finish.** Whisper large-v3 looked tied with our w2v-BERT model at epoch 2 of 3,
    then finished 10–12 % better.
-4. **Small validation slices give the sign of a change, not its size.** The sign agreed with public 5 of 5 times; the
-   size ratio ran 0.38–1.2, and the soup moved public 3.5× its slice estimate.
-5. **Build features with the code that ships.** A retrieval feature computed one way at fit time and another at serve
+4. **Small validation slices give the sign of a change, not its size.** The sign agreed with public 6 of 6 times; the
+   size ratio ran 0.4–3.6×.
+5. **Seed noise is not in a clip-level bootstrap.** A significant paired CI on one seed per arm can be a reseed.
+6. **Build features with the code that ships.** A retrieval feature computed one way at fit time and another at serve
    time cost +0.00025.
-6. **When the reference sits outside the beam and the model scores it lower, stop tuning the decoder.** Better evidence
+7. **When the reference sits outside the beam and the model scores it lower, stop tuning the decoder.** Better evidence
    has to come from the acoustic model, the labels or an independent model.
-7. **Fix the metric first.** Before the organisers fixed a scorer bug on 25 Nov, we had "decoded" the buggy scores into
+8. **Fix the metric first.** Before the organisers fixed a scorer bug on 25 Nov, we had "decoded" the buggy scores into
    a plausible but fake formula.
-8. **Speed claims come from the official script on the slowest plausible CPU**, with margin.
+9. **Speed claims come from the official script on the slowest plausible CPU**, with margin.
 
 ---
 
@@ -414,32 +581,72 @@ submission. A few house rules turned out to matter as much as any model change:
 
 ---
 
-## Repository layout
+## Reproducing the figures
 
-```
-README.md                  this write-up
-figures/                   every chart in the README (PNG)
-results/
-  submissions.csv          every public submission and its score
-  techniques.csv           what worked / what didn't, with measured change
-  eda/                     aggregate data statistics (no text, no IDs)
-  errors/                  aggregate error-analysis tables (voices anonymised)
-  cpu_quantisation.csv, frugality_checks.csv, gpu_*.csv, compute_runs.csv
-scripts/
-  build_aggregates.py      builds results/eda/ (needs the competition data)
-  make_figures.py          draws every figure from results/
-  fig_progress.py          draws the leaderboard chart
-  plotstyle.py             shared chart style
-code/                      reference code for the system (see code/README.md)
-docs/                      longer notes: data, experiments, error analysis, compute
-```
-
-Regenerate every figure from the committed tables:
+Every figure is drawn from the aggregate tables committed in [`results/`](results):
 
 ```bash
 pip install pandas matplotlib numpy
-cd scripts && python make_figures.py && python fig_progress.py
+cd scripts
+python make_figures.py            # EDA, errors, techniques, CPU, GPU
+python fig_progress.py            # leaderboard journey
+python make_research_figures.py   # attribution, measurement, training curves, frontier, headroom, research log
 ```
+
+The models themselves cannot be rebuilt from this repo: the training data is confidential. The reference code in
+[`code/`](code) documents exactly what the system does.
+
+```
+README.md                  this write-up
+CITATION.cff               how to cite it
+figures/                   every chart in the README (PNG)
+results/
+  submissions.csv          every public submission and its score
+  champion_lineage.csv     the kept steps of the best system
+  techniques.csv           what worked / what didn't, with measured change
+  estimate_vs_actual.csv   pilot and slice estimates vs measured gains
+  reseed_noise.csv         the reseed experiment
+  training_curves.csv      held-out curves of runs 37 and 39
+  cpu_frontier.csv         official CPU measurements per system
+  research_log_daily.csv   log entries and logged spend per day
+  eda/                     aggregate data statistics (no text, no IDs)
+  errors/                  aggregate error-analysis tables (voices anonymised)
+  cpu_quantisation.csv, frugality_checks.csv, gpu_*.csv, compute_runs.csv
+scripts/                   figure and aggregate builders, shared chart style
+code/                      reference code for the system (see code/README.md)
+docs/                      data, experiments, error analysis, methodology, compute
+```
+
+---
+
+## Citation
+
+```bibtex
+@misc{chaudhary2026fongbe,
+  author       = {Chaudhary, Siddhant},
+  title        = {Fongbe Tonal {ASR} on One {CPU} Core: A Frugal Tone-Marked Speech Recogniser and What We Learned Building It},
+  year         = {2026},
+  howpublished = {GitHub repository},
+  note         = {Zindi Frugal Tonal ASR Challenge for Fongbe}
+}
+```
+
+## References
+
+- Bouthillier, X. et al. (2021). *Accounting for Variance in Machine Learning Benchmarks.* MLSys.
+- Chen, S. F. & Goodman, J. (1999). *An Empirical Study of Smoothing Techniques for Language Modeling.* Computer Speech & Language.
+- Chung, Y.-A. et al. (2021). *w2v-BERT: Combining Contrastive Learning and Masked Language Modeling for Self-Supervised Speech Pre-Training.* ASRU.
+- Graves, A. et al. (2006). *Connectionist Temporal Classification: Labelling Unsegmented Sequence Data with Recurrent Neural Networks.* ICML.
+- Jacob, B. et al. (2018). *Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference.* CVPR.
+- Kneser, R. & Ney, H. (1995). *Improved Backing-Off for M-Gram Language Modeling.* ICASSP.
+- Laleye, F. A. A. et al. (2016). *First Automatic Fongbe Continuous Speech Recognition System: Development of Acoustic Models and Language Models.* FedCSIS.
+- Park, D. S. et al. (2020). *Improved Noisy Student Training for Automatic Speech Recognition.* Interspeech.
+- Prabhavalkar, R. et al. (2018). *Minimum Word Error Rate Training for Attention-Based Sequence-to-Sequence Models.* ICASSP.
+- Radford, A. et al. (2023). *Robust Speech Recognition via Large-Scale Weak Supervision.* ICML.
+- Seamless Communication et al. (2023). *Seamless: Multilingual Expressive and Streaming Speech Translation.* arXiv:2312.05187 (introduces w2v-BERT 2.0).
+- Toshniwal, S. et al. (2018). *A Comparison of Techniques for Language Model Integration in Encoder-Decoder Speech Recognition.* SLT.
+- Wortsman, M. et al. (2022). *Model Soups: Averaging Weights of Multiple Fine-Tuned Models Improves Accuracy without Increasing Inference Time.* ICML.
+- Xie, Q. et al. (2020). *Self-Training with Noisy Student Improves ImageNet Classification.* CVPR.
 
 ---
 

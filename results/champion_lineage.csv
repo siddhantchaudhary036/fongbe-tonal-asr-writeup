@@ -1,0 +1,12 @@
+step,date,public_score,change,what
+#1,2026-11-23,0.210852,,fp32 w2v-BERT 2.0 fine-tune on a 17.7 h pilot (not CPU-compliant)
+#2,2026-11-23,0.139991,-0.070861,int8 ONNX + char 12-gram LM beam search
+#3,2026-11-27,0.082515,-0.057476,all labelled data (137.7 h) + 4 epochs + better recipe
+#5,2026-11-30,0.080471,-0.002044,Whisper-small N-best rescorer (on the all-data refit #4)
+#11,2026-12-02,0.076893,-0.003578,50 fps encoder (model B) + Whisper
+#14,2026-12-02,0.076710,-0.000183,Whisper retrained without tuning clips (weight 0.75)
+#15,2026-12-03,0.073052,-0.003658,noisy student: ensemble-teacher labels on uncertain + external audio
+#17,2026-12-04,0.072619,-0.000433,picker with separate letter and tone weights
+#18,2026-12-04,0.072130,-0.000489,16 candidates instead of 8
+#20,2026-12-04,0.071958,-0.000172,second pass on unsure clips (10 ms shift)
+#23,2026-12-09,0.071073,-0.000885,model soup of three branches

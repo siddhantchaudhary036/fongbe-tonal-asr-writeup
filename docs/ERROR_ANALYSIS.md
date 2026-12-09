@@ -21,7 +21,7 @@ Numbers come from different systems and splits, so each one names its system. "P
 - Removing every tone error gives 0.0648 (−0.034).
 - Removing every letter-level error gives 0.0345 (−0.065).
 
-For the shipped system (#19) on our 2,728-clip slices (0.065), the split is different:
+For the shipped system (#20) on our 2,728-clip slices (0.065), the split is different:
 
 - tone-only substitutions 43 %
 - letter substitutions 26 %
@@ -63,7 +63,7 @@ For the shipped system (#19) on our 2,728-clip slices (0.065), the split is diff
 - **Out-of-beam misses are model errors.**
   - 1,117 of the 1,127 clips whose reference is not in the 8-best score the reference *below* the wrong pick.
   - Plain CTC prefers the wrong answer in 95 % of them.
-- **Shared errors:** about 70 % of #19's loss (0.046 of 0.065) is wrong in all six other systems we built, including
+- **Shared errors:** about 70 % of #20's loss (0.046 of 0.065) is wrong in all six other systems we built, including
   two different encoders.
 - **Oracles:**
   - The best-system-per-clip oracle is 0.0519.
@@ -79,7 +79,7 @@ For the shipped system (#19) on our 2,728-clip slices (0.065), the split is diff
   - 0.26 insertions per syllable below 2 syl/s.
   - 0.12 deletions per syllable above 6 syl/s.
   - Within one voice, the fastest third has 3.8× the deletions of the slowest.
-  - On #19 the rate–error link is weak (rank correlation 0.12), and slowing audio to 95 % does not help.
+  - On #20 the rate–error link is weak (rank correlation 0.12), and slowing audio to 95 % does not help.
 - **Digits:** the metric drops digits from the reference, so spoken numbers score as insertions. 1 % of clips carry
   11 % of unseen-voice error. Training labels spell phone numbers out 545 times and write digits 211 times. A blanket
   rule costs +0.0048.
@@ -99,5 +99,5 @@ For the shipped system (#19) on our 2,728-clip slices (0.065), the split is diff
 - **Tones:** two annotators disagree on 3.0–4.3 % of vowel tones.
 - **Letters:** the letter-level floor is 1–4.5 % of syllables, depending on the matching threshold.
 - **Overall:** the estimated label-noise floor is 0.025–0.045 of a 0.115 search score.
-- **Annotator choice:** this costs about 0.016–0.025 of #19's 0.065 on the slices. It cannot be predicted from context,
+- **Annotator choice:** this costs about 0.016–0.025 of #20's 0.065 on the slices. It cannot be predicted from context,
   voice or model scores, and every team pays it.

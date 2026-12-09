@@ -1,0 +1,4 @@
+seed,search_score,note
+original,0.1943,subset_acoustic_02 recipe
+2027,0.2002,same recipe and data; only the seed changed
+2028,0.1940,same recipe and data; only the seed changed

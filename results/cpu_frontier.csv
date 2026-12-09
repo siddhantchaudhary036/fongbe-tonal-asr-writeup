@@ -1,0 +1,9 @@
+system,submission,public_score,rtf,size_mb,peak_ram_gb,result
+fp32 fine-tune (starter recipe),#1,0.210852,0.363,2423,,fail (size)
+int8 + char LM (first eligible),#2,0.139991,0.903,668.8,1.07,pass
+int8 + LM (all-data recipe),#3,0.082515,0.638,669.4,1.08,pass
++ Whisper-small rescorer,#5,0.080471,0.998,900.6,1.59,pass
+noisy student + Whisper (encoder pad 1 s),#15,0.073052,0.761,849,1.55,pass
+split letter/tone picker,#17,0.072619,0.635,857.5,1.48,pass
+second pass cut 0.2,#20,0.071958,0.9515,857.5,1.62,pass
+second pass cut 0.8,#19,0.071519,1.1465,857.5,1.57,fail (RTF)

@@ -13,7 +13,7 @@ The weights, LM and cache were all built from the confidential training data.
 
 | Folder | File | What it does |
 |---|---|---|
-| `system/` | `infer.py` | The shipped CPU pipeline (submission #19, with the retrieval-query fix). Two-pass candidates, exact CTC + LM + Whisper + retrieval evidence split into letters and tones, picker. One thread, numpy + onnxruntime. |
+| `system/` | `infer.py` | The shipped CPU pipeline (submission #20 system, with the retrieval-query fix of #21). Two-pass candidates, exact CTC + LM + Whisper + retrieval evidence split into letters and tones, picker. One thread, numpy + onnxruntime. |
 | | `infer_base.py` | Audio reading, log-mel front end in numpy, ONNX Runtime session setup (single thread). |
 | | `lm_decode.py` | CTC prefix beam search with char n-gram shallow fusion, as packaged in the system. |
 | | `rescore.py` | Int8 ONNX Whisper-small scoring of N-best candidates with a pruned vocabulary. |
