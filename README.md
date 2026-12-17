@@ -13,9 +13,9 @@ A research write-up: what we built, how we measured it, what worked, what didn't
 
 </div>
 
-> **Status, 9 Dec 2026.** Written four days before the competition closes. The private leaderboard (70 % of the final
-> ranking) is not out yet, so every score here is a **public**-leaderboard or local-validation number. Lower is better
-> everywhere. Score changes are written *new − old*, so **a negative change is an improvement**.
+> **About the numbers.** The competition closed on 13 Dec 2026. Every score in this write-up is a **public**-leaderboard
+> or local-validation number; the private leaderboard (70 % of the final ranking) uses other voices and books. Lower is
+> better everywhere. Score changes are written *new − old*, so **a negative change is an improvement**.
 
 <p align="center"><img src="figures/lb_progress.png" width="100%" alt="Public leaderboard score of every submission"></p>
 
@@ -46,6 +46,51 @@ Three results generalise beyond this competition:
 
 ---
 
+## What made this system work
+
+Most of the score came from reading the data closely, then building the model around what we found. Each row below is
+one technique: the observation that led to it, what we built and what it was worth.
+
+| # | What the data or the errors showed | What we built | Result |
+|---|---|---|---|
+| 1 | Tone is a **separate layer** on top of the letters. Half of all syllables carry no mark, and **780 tonal syllables cover 99 %** of tokens. | **Tones as their own output symbols.** Text is decomposed into Unicode NFD, so *ǒ* becomes *o* + a combining caron. The CTC head predicts 37 symbols. Each tone is learned once and shared by every vowel. | A small output layer, and later a way to score letters and tones **separately** (row 5). |
+| 2 | Tone marks are extra symbols, so a syllable like *nǔ* needs several CTC frames. On fast speech, 25 frames/s ran out of room. | Set the w2v-BERT 2.0 adapter stride to 1, giving **50 frames/s**. | **−0.0049** public (confounded with other changes in that run). It still fit the CPU budget at RTF 0.76. |
+| 3 | Words are an **open set**: only **5 of 2,381** validation sentences appear in training. The syllable inventory is closed. | A **character 12-gram modified Kneser–Ney LM**, fused into our own numpy CTC prefix beam search. A word 4-gram was the control. | **−0.0709**, the largest single gain. The word LM made things *worse* (+0.0010). |
+| 4 | The 200 h "uncertain" tier is noisy. Annotators disagree on **3–4 % of vowel tones**, and **3,099 clips** don't match their audio. | A **noisy student**. Whisper large-v3, Gemma 4 E4B and our own model label the noisy audio, and their consensus is **added to** the annotators' text rather than replacing it. | **−0.0042** public. Held-out letters fell 9 % and tone errors 14 %, so the teachers fixed letters too. |
+| 5 | Whisper is strong on **letters** and weak on **tones**; CTC is the reverse. A single weight per model can't use both. | **Whisper-small rescores the CTC beams**: pruned to 4,233 tokens, int8, keys and values computed once per clip. A picker trained with an expected-error loss gives **letters and tones separate weights**. | **−0.0032 / −0.0035** from the rescorer on two bases, plus −0.0004 from the split. |
+| 6 | Branches of one training run sit in one loss basin; independently seeded models don't. | A **model soup**: a uniform average of three branches of one run. | **−0.0009**, our best score (0.0711). Averaging independent seeds broke the model (greedy 0.636 vs 0.194). |
+| 7 | int8 outputs **differ between CPUs**: only 70–84 % of clips matched between AVX2 and AVX-512 VNNI. | Signed int8 with `reduce_range`, always timed on the slower AVX2 core. | Score drift between CPUs fell from 0.0030 to **0.0004**. Shipped at RTF 0.95, 858 MB and 1.6 GB of RAM. |
+
+### Reading the data before modelling
+
+These findings came from exploratory analysis before training. Each one changed a decision:
+
+- **Test voices are new.** A speaker-embedding comparison put test voices further from training than validation voices
+  (median cosine 0.45 vs 0.51). So validation is easier than test, and we preferred changes that should carry over to
+  unseen voices.
+- **"Speaker codes" are not speakers.** One code held byte-identical copies of clips from 19 other codes, so
+  speaker-grouped cross-validation had to group by audio, not by code.
+- **Two cutting tools left a fingerprint.** 93–100 % of general-speech clips are a whole number of 20 ms frames,
+  against 5 % for the Bible reader. That gave a free domain detector.
+- **Label noise sets a floor.** Annotators disagree with each other, so an estimated 0.025–0.045 of the score cannot be
+  won by any model.
+
+### Knowing when to stop tuning
+
+Error analysis told us where the remaining points were, and where they weren't:
+
+- **The decoder was not the bottleneck.** In 1,117 of 1,127 clips where the reference was not among the 8 best beams,
+  the model scored the reference *below* its own wrong answer. A wider beam or a better decoder can't fix that. So we
+  moved effort to the acoustic model, the labels and an independent rescorer.
+- **Letters on unseen voices, not tones, carry the loss.** General speech is 87 % of the score and letters 65 %. About
+  90 % of tone errors are *mark vs no mark*, not *high vs low*.
+- **Cheap tests mislead.** Pilot gains on 10 % and 50 % of the data overstated full-scale gains by up to 40×, and a
+  pure reseed passed a paired-bootstrap test. We moved to one full-scale run per idea and one change per run.
+
+The rest of this write-up gives the evidence for each row, and the 68 ideas that did not work.
+
+---
+
 ## Key findings at a glance
 
 | # | Finding | Evidence |
@@ -63,6 +108,7 @@ Three results generalise beyond this competition:
 
 ## Contents
 
+0. [What made this system work](#what-made-this-system-work)
 1. [The problem](#the-problem)
 2. [The data: what EDA told us](#the-data-what-eda-told-us)
 3. [The final system](#the-final-system)
